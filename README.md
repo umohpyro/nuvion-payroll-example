@@ -2,6 +2,8 @@
 
 A small payroll app that pays contractors in other countries through [Nuvion](https://docs.nuvion.co). Add contractors, see an FX quote before paying, pay one contractor or a batch, and follow a timeline for each payment. It has **no database**: Nuvion holds all state. It runs on Next.js 16, React 19, Tailwind CSS 4 and shadcn/ui.
 
+It uses [`@umohpyro/nuvion`](https://www.npmjs.com/package/@umohpyro/nuvion), an unofficial TypeScript SDK, for every Nuvion call; payouts go through `transfers.send`, which sends each one at most once.
+
 Live demo: https://payroll.umoh.name.ng (bring your own sandbox key).
 
 > Independent demo. Sandbox only, no real payments. Not financial, tax or legal advice. Use fake details only.
@@ -37,23 +39,22 @@ Open http://localhost:3000/settings, paste your sandbox API key (from the sandbo
 |---|---|
 | `SESSION_SECRET` | Required in production: a long random string that seals the cookie. Local development generates one for you |
 | `PUBLIC_APP_URL` | Optional. The public URL, used for the Open Graph image |
-| `NUVION_API_URL` | Optional. Must be a `*.nuvion.dev` host |
 
 ## How a payment works
 
 1. **Contractor.** `POST /counterparties` with `type: individual` and the contractor's address, then `POST /payment-details` with the rail's routing fields. The app stores the corridor, bank and last four digits in the counterparty's `meta`, so the list needs no database. If the payment detail fails, the counterparty is deactivated.
 2. **Quote.** `POST /fx-quotes` with `from_currency` set to the paying account's currency, `to_currency` set to the contractor's, `amount_from` and the `account_id` to debit. The page shows the rate, what the contractor receives and how long the lock lasts.
-3. **Pay.** `POST /transfers` with `payment_type: bank-transfer`, the contractor's `payment_detail_id` and `counterparty_id`, the quote's `amount_from` and `fx_quote_id`. The action re-reads each quote first and checks it is `active` and matches the account and the contractor's currency. `unique_reference` is derived from the quote ID, so a double click can't pay twice.
+3. **Pay.** `POST /transfers` with `payment_type: bank-transfer`, the contractor's `payment_detail_id` and `counterparty_id`, the quote's `amount_from` and `fx_quote_id`. The action re-reads each quote first and checks it is `active` and matches the account and the contractor's currency. The transfer is sent with the SDK's `transfers.send`. `unique_reference` is derived from the quote ID, so a double click or a retry after a lost answer returns the payment already made instead of paying twice.
 4. **Batch.** A batch is one quote and one transfer per contractor, run in turn. One failure does not stop the others, and the result lists each contractor.
 5. **Timeline.** The payment page reads the transfer and its quote on every visit and refreshes while the transfer is `new` or `pending`.
 
 ## What the sandbox can and can't do
 
-Run against `https://api.nuvion.dev` in other Nuvion examples: FX quotes and the counterparty, payment detail and transfer calls work, but bank payouts do not settle. A payout is created as `new`, then ends `failed` within seconds (for example with `invalid_payment_request`), and the `applicable_fee` it reports is not debited. So the timeline for a sandbox payment normally ends at **Failed** with Nuvion's reason, and the app shows that as it is. This repository has not been run end to end with a real key.
+In a run on 11 December 2026, a USD to NGN bank payout settled (`successful`). Other bank payouts have ended `failed` within seconds in the sandbox (for example with `invalid_payment_request`), and the `applicable_fee` they report is not debited. The payment page shows either result as it is.
 
 ## Things to know
 
-- **CSV runs are safe to retry.** Each uploaded file gets a run ID, and every transfer reference is `payroll-run-<run ID>-<line>`. Nuvion rejects a repeated `unique_reference` with `error_duplicate_resource`, so sending the same run twice cannot pay anyone twice. Contractors are found by name, currency and last four digits before one is created.
+- **CSV runs are safe to retry.** Each uploaded file gets a run ID, and every transfer reference is `payroll-run-<run ID>-<line>`. Nuvion rejects a repeated `unique_reference`, and `transfers.send` then returns the transfer that already has it, so sending the same run twice cannot pay anyone twice. Contractors are found by name, currency and last four digits before one is created.
 
 - **A quote locks one rate for a short window and can be used once.** `valid_for` varies per quote, so the page counts down from `quote.expires_at`.
 - **Amounts are integers in the smallest unit,** so `1250` is 12.50. Typed amounts are parsed once, at the edge.
@@ -72,7 +73,7 @@ Run against `https://api.nuvion.dev` in other Nuvion examples: FX quotes and the
 ## How it is built
 
 ```
-src/lib/nuvion.ts       Typed API client and error type
+src/lib/nuvion.ts       The SDK client for the visitor's key, and record types
 src/lib/payroll-api.ts  Contractors, accounts, transfers, payment details
 src/lib/corridors.ts    Per-rail routing fields and validation
 src/lib/payroll.ts      Batch plan, quote countdown, payment timeline

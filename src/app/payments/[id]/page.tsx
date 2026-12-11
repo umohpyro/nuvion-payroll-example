@@ -8,7 +8,8 @@ import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatAmount, formatDate } from "@/lib/money";
-import { NuvionError, nuvion, type ApiTransfer, type FxQuote } from "@/lib/nuvion";
+import { NuvionApiError } from "@umohpyro/nuvion";
+import { nuvion, type ApiTransfer, type FxQuote } from "@/lib/nuvion";
 import { timeline } from "@/lib/payroll";
 import { getConfig } from "@/lib/config";
 import { getQuoteById, listContractors } from "@/lib/payroll-api";
@@ -33,9 +34,9 @@ async function Payment({ params }: { params: PageProps<"/payments/[id]">["params
 
   let t: ApiTransfer;
   try {
-    t = await nuvion<ApiTransfer>("GET", `/transfers/${id}?entity_id=${(await getConfig()).entityId}`);
+    t = (await (await nuvion()).transfers.get(id, { entity_id: (await getConfig()).entityId })) as ApiTransfer;
   } catch (e) {
-    if (e instanceof NuvionError && e.httpStatus === 404) notFound();
+    if (e instanceof NuvionApiError && e.status === 404) notFound();
     throw e;
   }
   const quoteId = t.meta?.fx_quote_id;

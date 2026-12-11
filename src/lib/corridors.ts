@@ -68,7 +68,7 @@ export function routingProblem(id: CorridorId, r: Routing): string | null {
 }
 
 /** The body of POST /payment-details for this corridor (without entity, counterparty or holder name). */
-export function paymentDetailBody(id: CorridorId, r: Routing): Record<string, unknown> {
+export function paymentDetailBody(id: CorridorId, r: Routing): { payment_method: string; currency: string; [field: string]: unknown } {
   const base = { payment_method: "bank-transfer", currency: CORRIDORS[id].currency, bank_name: r.bankName!.trim() };
   if (id === "GBP") return { ...base, country: "GB", sort_code: digits(r.sortCode, 6), account_number: digits(r.accountNumber, 8) };
   if (id === "EUR") return { ...base, country: r.country, iban: iban(r.iban), swift_bic: bic(r.swiftBic) };

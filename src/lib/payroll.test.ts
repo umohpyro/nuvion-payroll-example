@@ -30,9 +30,9 @@ test("summarize counts paid and failed", () => {
 
 const t = (status: ApiTransfer["status"], reason?: string): ApiTransfer => ({
   id: "T", account_id: "A", amount: 5000, currency: "USD", status, status_reason: reason, type: "outflow", payment_type: "bank-transfer",
-  narration: "n", applicable_fee: 0, unique_reference: "r", created: 1000, updated: 2000,
+  narration: "n", applicable_fee: 0, unique_reference: "r", entity_id: "E", created: 1000, updated: 2000,
 });
-const q: FxQuote = { id: "Q", from: "USD", to: "GBP", amount_from: 5000, amount_to: 3950, rate: 0.79, quote: { status: "used", expires_at: 1, valid_for: 0 }, created: 900 };
+const q: FxQuote = { id: "Q", from: "USD", to: "GBP", amount_from: 5000, amount_to: 3950, rate: 0.79, quote: { status: "used", expires_at: 1, valid_for: 0, used_at: 1, used_in_payment_id: "T" }, created: 900 };
 
 test("timeline shows the locked rate first and ends on the current status", () => {
   assert.deepEqual(timeline(t("successful"), q).map((s) => [s.label, s.state]), [["Rate locked", "done"], ["Payment created", "done"], ["Delivered", "done"]]);

@@ -1,18 +1,19 @@
 import "server-only";
 import { CORRIDORS, isCorridor, last4, paymentDetailBody, type CorridorId, type Routing } from "@/lib/corridors";
 import { getConfig } from "@/lib/config";
-import { nuvion, type ApiAccount, type ApiTransfer, type Counterparty, type FxQuote, type List, type PaymentDetail } from "@/lib/nuvion";
+import { nuvion, type ApiAccount, type ApiTransfer, type FxQuote, type PaymentDetail } from "@/lib/nuvion";
+import type { Counterparty } from "@umohpyro/nuvion";
 
 /** The visitor's entity. Every Nuvion call acts for it. */
 const entityId = async () => (await getConfig()).entityId;
 
-export const listAccounts = async (): Promise<ApiAccount[]> => (await nuvion<List<ApiAccount>>("GET", `/accounts?entity_id=${await entityId()}&limit=100`)).data;
+export const listAccounts = async () => (await (await nuvion()).accounts.list({ entity_id: await entityId(), limit: 100 })).data as ApiAccount[];
 
 export async function loadTransfers(limit = 50): Promise<ApiTransfer[]> {
-  return (await nuvion<List<ApiTransfer>>("GET", `/transfers?entity_id=${await entityId()}&limit=${limit}`)).data;
+  return (await (await nuvion()).transfers.list({ entity_id: await entityId(), limit })).data as ApiTransfer[];
 }
 
-export const getQuoteById = async (id: string) => nuvion<FxQuote>("GET", `/fx-quotes/${id}?entity_id=${await entityId()}`);
+export const getQuoteById = async (id: string) => (await (await nuvion()).fxQuotes.get(id, { entity_id: await entityId() })) as FxQuote;
 
 /* ---------------- Contractors: individual counterparties tagged in their `meta` ---------------- */
 
@@ -36,7 +37,7 @@ const toContractor = (c: Counterparty): Contractor[] => {
 
 /** Nuvion stores the contractor, so this app needs no database. `search` matches the nickname; `meta` is read back, not filtered. */
 export async function listContractors(): Promise<Contractor[]> {
-  const r = await nuvion<List<Counterparty>>("GET", `/counterparties?entity_id=${await entityId()}&search=Contractor&status=active&limit=100`);
+  const r = await (await nuvion()).counterparties.list({ entity_id: await entityId(), search: "Contractor", status: "active", limit: 100 });
   return r.data.flatMap(toContractor);
 }
 
@@ -62,7 +63,8 @@ export async function createContractor(n: NewContractor): Promise<Contractor> {
   const name = `${n.firstName} ${n.lastName}`;
   const bank = n.routing.bankName!.trim();
   const tail = last4(n.corridor, n.routing);
-  const cp = await nuvion<Counterparty>("POST", "/counterparties", {
+  const sdk = await nuvion();
+  const cp = await sdk.counterparties.create({
     type: "individual",
     entity_id: entity,
     nickname: `${PREFIX}${name}`,
@@ -76,14 +78,14 @@ export async function createContractor(n: NewContractor): Promise<Contractor> {
     },
   });
   try {
-    await nuvion<PaymentDetail>("POST", "/payment-details", {
+    await sdk.paymentDetails.create({
       ...paymentDetailBody(n.corridor, n.routing),
       account_holder_name: name,
       entity_id: entity,
       counterparty_id: cp.id,
     });
   } catch (e) {
-    await nuvion("POST", `/counterparties/${cp.id}/deactivate?entity_id=${entity}`).catch(() => undefined);
+    await sdk.request("POST", `/counterparties/${cp.id}/deactivate`, { query: { entity_id: entity } }).catch(() => undefined);
     throw e;
   }
   return { id: cp.id, name, corridor: n.corridor, country, bank, last4: tail };
@@ -91,7 +93,7 @@ export async function createContractor(n: NewContractor): Promise<Contractor> {
 
 /** The contractor's payment detail in the corridor's currency. Created once with the contractor, so the first match is the one. */
 export async function paymentDetailFor(c: Contractor): Promise<string | null> {
-  const r = await nuvion<List<PaymentDetail>>("GET", `/counterparties/${c.id}/payment-details?entity_id=${await entityId()}&limit=100`);
+  const r = await (await nuvion()).list<PaymentDetail>(`/counterparties/${c.id}/payment-details`, { entity_id: await entityId(), limit: 100 });
   return r.data.find((p) => p.payment_method === "bank-transfer" && p.currency === CORRIDORS[c.corridor].currency)?.id ?? null;
 }
 
