@@ -19,7 +19,7 @@ export function SiteHeader() {
   const settings = current("/settings");
   return (
     <>
-      <header className="sticky top-0 z-30 bg-band text-band-foreground">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-band text-band-foreground">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           <Link href="/" className="flex items-center gap-2">
             <span className="grid size-8 place-items-center rounded-[10px] bg-c text-sm font-extrabold text-c-foreground" aria-hidden>P</span>

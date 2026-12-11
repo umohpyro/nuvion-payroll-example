@@ -48,7 +48,7 @@ export function ThemeSwitcher() {
           aria-pressed={mode === m}
           aria-label={m}
           title={m[0].toUpperCase() + m.slice(1)}
-          className="grid h-8 w-9 place-items-center rounded-full text-band-foreground transition-colors aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+          className="grid h-8 w-9 place-items-center rounded-full text-band-foreground transition-colors aria-pressed:bg-white/20"
         >
           <Icon className="size-4" aria-hidden />
         </button>
