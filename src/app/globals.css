@@ -53,38 +53,39 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Nuvion design (skill: nuvion-design). Earth #300402, Warm Pink #F63080, Sand #F6DCD5. Components use tokens only. */
+/* Nuvion look, kept quiet: flat surfaces, hairlines, one accent (pink) and neutrals with only a trace of Earth.
+   Category hues appear on avatars only. Components use tokens only. */
 :root {
-  --background: #fbf6f4;          /* warm ground behind cards */
-  --foreground: #300402;          /* Earth, body text */
+  --background: #faf9f8;          /* off-white ground behind cards */
+  --foreground: #231311;          /* ink drawn from Earth */
   --card: #ffffff;
-  --card-foreground: #300402;
+  --card-foreground: #231311;
   --popover: #ffffff;
-  --popover-foreground: #300402;
-  --primary: #f63080;             /* Warm Pink, fills only */
+  --popover-foreground: #231311;
+  --primary: #d3166a;             /* deep Warm Pink: white text on it is 5:1 */
   --primary-foreground: #ffffff;
-  --secondary: #f6dcd5;           /* Sand */
-  --secondary-foreground: #300402;
-  --muted: #f6e9e4;
-  --muted-foreground: #7a5a56;    /* 4.5:1 on the ground */
-  --accent: #f6dcd5;
-  --accent-foreground: #300402;
+  --secondary: #f1eeec;
+  --secondary-foreground: #231311;
+  --muted: #f4f2f1;
+  --muted-foreground: #6b605e;
+  --accent: #f1eeec;
+  --accent-foreground: #231311;
   --destructive: #b42323;
-  --border: #ecdad4;
-  --input: #ecdad4;
-  --ring: #f63080;
+  --border: #e8e4e2;
+  --input: #dcd6d3;
+  --ring: #d3166a;
   --radius: 1rem;                 /* rounded-xl cards land at about 22px */
-  --pink-text: #c41e68;           /* pink as text on light, AA */
+  --pink-text: #b30f58;
   --ok: #1f7a4a;                  /* successful status */
-  --warn: #a8531c;                /* pending status; brown, not amber */
-  --band: #300402;                /* dark frame: header, page title */
-  --band-foreground: #f4f2f2;
-  --sand-fixed: #f6dcd5;          /* sand on dark bands in both themes */
-  --shadow: 0 18px 44px -24px rgba(48, 4, 2, 0.4);
-  --c: #8e3fa8;                   /* Payroll category colour (plum): hero band, active nav, links, ledger accents */
-  --c-foreground: #ffffff;        /* 6:1 on plum */
-  --c-soft: #f3e6f7;              /* plum tint: run totals, drop zone */
-  --c-text: #8e3fa8;              /* plum as text on light grounds, AA */
+  --warn: #94511c;                /* pending status; brown, not amber */
+  --band: #1f1211;                /* header and tab bar */
+  --band-foreground: #f6f4f3;
+  --sand-fixed: #f6dcd5;
+  --shadow: 0 1px 2px rgba(35, 19, 17, 0.05), 0 12px 32px -24px rgba(35, 19, 17, 0.28);
+  --c: #d3166a;                   /* the one accent: active nav, links, ledger accents */
+  --c-foreground: #ffffff;
+  --c-soft: #f4f2f1;              /* run totals, drop zone */
+  --c-text: #b30f58;
   --cat-pink: #f63080;            /* avatar circles: one hue per person, picked from the name */
   --cat-coral: #e8590c;
   --cat-plum: #8e3fa8;
@@ -94,37 +95,30 @@
   --cat-brown: #a8531c;
 }
 
-/* Dark is designed with light: the same tokens on an Earth-tinted ground. */
+/* Dark: the Nuvion docs tokens (skill: nuvion-docs-design). Deep Earth ground, flat surfaces, no gradients. */
 .dark {
-  --background: #170504;
-  --foreground: #f4f2f2;
-  --card: #2a0f0d;
-  --card-foreground: #f4f2f2;
-  --popover: #2a0f0d;
-  --popover-foreground: #f4f2f2;
-  --secondary: #43201c;
-  --secondary-foreground: #f4f2f2;
-  --muted: #3a1a17;
-  --muted-foreground: #cba9a3;
-  --accent: #43201c;
-  --accent-foreground: #f4f2f2;
+  --background: #0f0302;          /* ground */
+  --foreground: #ededed;          /* ink */
+  --card: #170706;
+  --card-foreground: #ededed;
+  --popover: #170706;
+  --popover-foreground: #ededed;
+  --secondary: #22100e;           /* one step above the card */
+  --secondary-foreground: #ededed;
+  --muted: #1f0e0c;
+  --muted-foreground: #b3a39f;    /* muted */
+  --accent: #22100e;
+  --accent-foreground: #ededed;
   --destructive: #ff9b94;
-  --border: #4a2622;
-  --input: #4a2622;
-  --pink-text: #ff77ae;
+  --border: #36201c;              /* hairline */
+  --input: #46302b;
+  --pink-text: #ff77ae;           /* link pink */
   --ok: #6fd69b;
   --warn: #ffb38a;
   --band: #0f0302;
   --shadow: 0 18px 44px -24px rgba(0, 0, 0, 0.8);
-  --c-soft: #3a1a44;
-  --c-text: #dcaaec;              /* plum text on the Earth-tinted dark ground */
-}
-
-/* Ledger-paper hero: faint rules over a plum-to-Earth gradient. */
-.ledger-hero {
-  background:
-    repeating-linear-gradient(to bottom, transparent 0 31px, color-mix(in oklab, var(--band-foreground) 7%, transparent) 31px 32px),
-    linear-gradient(135deg, var(--c) 0%, var(--band) 78%);
+  --c-soft: #1f0e0c;
+  --c-text: #ff77ae;
 }
 
 @layer base {
