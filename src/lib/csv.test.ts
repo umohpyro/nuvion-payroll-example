@@ -50,7 +50,7 @@ test("file-level problems throw", () => {
   assert.throws(() => parseRun(many), /at most 20 rows/);
 });
 
-const t = (id: string, cp: string, created: number, status: ApiTransfer["status"]): ApiTransfer => ({ id, counterparty_id: cp, created, updated: created, status, amount: 1, currency: "USD", type: "outflow", payment_type: "bank-transfer", narration: "", applicable_fee: 0, unique_reference: id, account_id: "A" });
+const t = (id: string, cp: string, created: number, status: ApiTransfer["status"]): ApiTransfer => ({ id, counterparty_id: cp, created, updated: created, status, amount: 1, currency: "USD", type: "outflow", payment_type: "bank-transfer", narration: "", applicable_fee: 0, unique_reference: id, account_id: "A", entity_id: "E" });
 
 test("latestByPayee picks the newest payout per person whatever the order", () => {
   const m = latestByPayee(["P1", "P2", "P3"], [t("a", "P1", 100, "failed"), t("b", "P1", 300, "successful"), t("c", "P1", 200, "pending"), t("d", "P2", 50, "new"), t("e", "OTHER", 999, "failed")]);

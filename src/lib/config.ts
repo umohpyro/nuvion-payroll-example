@@ -2,12 +2,13 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { z } from "zod";
-import { ConfigError } from "@/lib/env";
+import { ConfigError } from "@/lib/errors";
 import { open, seal, SESSION_COOKIE } from "@/lib/seal";
 
 /** One visitor's own Nuvion tenant. Nothing here is shared between visitors. */
 export const configSchema = z.object({
-  apiKey: z.string().trim().min(10, "Enter your sandbox API key.").max(200),
+  // The SDK refuses publishable keys and stray spaces before sending, so say so here.
+  apiKey: z.string().trim().min(10, "Enter your sandbox API key.").max(200).regex(/^(?!.*_pk_)[!-~]+$/, "Nuvion rejected that API key. Check it is a sandbox key from your own dashboard."),
   /** The approved entity that pays the contractors. */
   entityId: z.string().regex(/^[0-9A-Z]{26}$/, "Choose an entity."),
 });
